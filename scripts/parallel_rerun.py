@@ -224,7 +224,7 @@ async def evaluate_one(exp,item,client,throttle):
         await exp.unbook(reserve)
 
 
-async def run_experiment(exp,client,throttle,cases,scan_seconds):
+async def run_experiment(exp,client,throttle,cases,scan_seconds,worker_count=8):
     queue=asyncio.Queue()
     for task in exp.tasks:
         queue.put_nowait(task)
@@ -241,7 +241,7 @@ async def run_experiment(exp,client,throttle,cases,scan_seconds):
             finally:
                 queue.task_done()
     begin=time.perf_counter()
-    await asyncio.gather(*(worker() for _ in range(8)))
+    await asyncio.gather(*(worker() for _ in range(worker_count)))
     elapsed=time.perf_counter()-begin
     exp.log.close()
     answered=sum(map(len,exp.results.values()))
